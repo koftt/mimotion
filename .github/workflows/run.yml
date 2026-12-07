@@ -2,7 +2,9 @@ name: 刷步数
 
 on:
   schedule:
-    - cron: '25 0,2,4,6,14 * * *'
+    # 每日 4 次（UTC 小时，对应北京时间 8:25 / 14:25 / 22:25 / 23:25）
+    # 22 点后 time_rate 已封顶，步数区间为 [MIN_STEP, MAX_STEP]，这是每天保底 ≥17900 的关键
+    - cron: '25 0,6,14,15 * * *'
   workflow_dispatch:
 
 jobs:
@@ -17,13 +19,11 @@ jobs:
       - name: Update system and install zsh
         run: |
           sudo -E apt-get -qq update
-          sudo -E apt-get install zsh -y
-          
+          sudo -E apt-get install zsh -y          
       - name: 初始化Python
         uses: actions/setup-python@v6
         with:
-          python-version: "3.10"
-          
+          python-version: "3.10"          
       - name: 开始
         env:
             CONFIG: ${{ secrets.CONFIG }}
@@ -31,7 +31,6 @@ jobs:
         run: |
           pip3 install requests pytz pycryptodome
           python3 main.py
-
       - name: persist tokens
         run: |
           git config user.name github-actions
