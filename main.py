@@ -22,15 +22,20 @@ def get_int_value_default(_config: dict, _key, default):
 
 
 # 获取当前时间对应的最大和最小步数
+# 说明：Zepp 侧同一天多次写入取「最大值」，低值不会覆盖高值。
+# 所以下限不再随时间缩水，任何一次执行都不会低于 MIN_STEP，
+# 上限仍随时间爬升（22点后到达 MAX_STEP），保证最后一次能把步数顶上去。
 def get_min_max_by_time(hour=None, minute=None):
     if hour is None:
         hour = time_bj.hour
     if minute is None:
         minute = time_bj.minute
+    floor_step = get_int_value_default(config, 'MIN_STEP', 17990)
+    cap_step = get_int_value_default(config, 'MAX_STEP', 25000)
     time_rate = min((hour * 60 + minute) / (22 * 60), 1)
-    min_step = get_int_value_default(config, 'MIN_STEP', 18000)
-    max_step = get_int_value_default(config, 'MAX_STEP', 25000)
-    return int(time_rate * min_step), int(time_rate * max_step)
+    lo = floor_step
+    hi = max(int(time_rate * cap_step), floor_step)
+    return lo, hi
 
 
 # 虚拟ip地址
