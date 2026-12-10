@@ -4,7 +4,7 @@ on:
   schedule:
     # 每日 4 次（UTC 小时，对应北京时间 8:25 / 14:25 / 22:25 / 23:25）
     # 22 点后 time_rate 已封顶，步数区间为 [MIN_STEP, MAX_STEP]，这是每天保底 ≥17900 的关键
-    - cron: '43 0,6,14,15 * * *'
+    - cron: '19 0,6,15 * * *'
   workflow_dispatch:
 
 jobs:
